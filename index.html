@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyPal - Aplikasi Mahasiswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+        }
+        
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-slow {
+            animation: pulse 3s infinite;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        
+        .hover-scale {
+            transition: transform 0.2s;
+        }
+        
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6 px-4 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="text-4xl bounce">📚</div>
+                <div>
+                    <h1 class="text-3xl font-bold">StudyPal</h1>
+                    <p class="text-blue-100">Aplikasi Mahasiswa Pintar</p>
+                </div>
+            </div>
+            <div class="float text-6xl">🎓</div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap gap-2 mb-8">
+            <button onclick="showTab('jadwal')" id="tab-jadwal" class="tab-btn bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                📅 Jadwal Kuliah
+            </button>
+            <button onclick="showTab('todo')" id="tab-todo" class="tab-btn bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                ✅ To Do List
+            </button>
+            <button onclick="showTab('tugas')" id="tab-tugas" class="tab-btn bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                📝 Tugas Harian
+            </button>
+        </div>
+
+        <!-- Jadwal Kuliah Tab -->
+        <div id="jadwal-tab" class="tab-content">
+            <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <span class="text-3xl mr-3 pulse-slow">📚</span>
+                        Jadwal Mata Kuliah
+                    </h2>
+                    <button onclick="showAddCourseForm()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                        <span class="mr-2">➕</span> Tambah Mata Kuliah
+                    </button>
+                </div>
+
+                <!-- Form Tambah Mata Kuliah -->
+                <div id="add-course-form" class="hidden bg-blue-50 p-4 rounded-lg mb-6 slide-in">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-2">✨</span> Tambah Mata Kuliah Baru
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <select id="course-day" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Pilih Hari</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                        </select>
+                        <input type="text" id="course-name" placeholder="Nama Mata Kuliah" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <input type="text" id="course-lecturer" placeholder="Nama Dosen" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <input type="time" id="course-time" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button onclick="addCourse()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            Simpan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Jadwal Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-blue-600 text-white">
+                                <th class="border border-blue-500 px-4 py-3 text-left font-semibold">Hari</th>
+                                <th class="border border-blue-500 px-4 py-3 text-left font-semibold">Mata Kuliah</th>
+                                <th class="border border-blue-500 px-4 py-3 text-left font-semibold">Dosen</th>
+                                <th class="border border-blue-500 px-4 py-3 text-left font-semibold">Jam</th>
+                                <th class="border border-blue-500 px-4 py-3 text-left font-semibold">Tugas</th>
+                                <th class="border border-blue-500 px-4 py-3 text-left font-semibold">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-table">
+                            <tr>
+                                <td colspan="6" class="border border-gray-300 px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-4xl mb-2 float">📖</span>
+                                        Belum ada jadwal kuliah. Tambahkan mata kuliah pertama Anda!
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- To Do List Tab -->
+        <div id="todo-tab" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <span class="text-3xl mr-3 pulse-slow">✅</span>
+                        To Do List
+                    </h2>
+                    <div class="text-3xl float">🎯</div>
+                </div>
+
+                <!-- Form Tambah Todo -->
+                <div class="bg-green-50 p-4 rounded-lg mb-6">
+                    <div class="flex gap-4">
+                        <input type="text" id="todo-input" placeholder="Tambahkan tugas baru..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        <button onclick="addTodo()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center">
+                            <span class="mr-2">➕</span> Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Todo List -->
+                <div id="todo-list" class="space-y-3">
+                    <div class="text-center py-8 text-gray-500">
+                        <div class="text-4xl mb-2 float">📝</div>
+                        <p>Belum ada tugas. Tambahkan tugas pertama Anda!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tugas Harian Tab -->
+        <div id="tugas-tab" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <span class="text-3xl mr-3 pulse-slow">📝</span>
+                        Tugas per Hari
+                    </h2>
+                    <div class="text-3xl float">🗓️</div>
+                </div>
+
+                <!-- Form Tambah Tugas Harian -->
+                <div class="bg-purple-50 p-4 rounded-lg mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-2">🌟</span> Tambah Tugas Harian
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <select id="task-day" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="">Pilih Hari</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                        </select>
+                        <input type="text" id="task-description" placeholder="Deskripsi tugas..." class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <button onclick="addDailyTask()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            Simpan Tugas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daily Tasks Display -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-blue-50 rounded-lg p-4 hover-scale">
+                        <h3 class="font-semibold text-blue-800 mb-3 flex items-center">
+                            <span class="mr-2">🌅</span> Senin
+                        </h3>
+                        <div id="tasks-Senin" class="space-y-2 min-h-[100px]">
+                            <p class="text-gray-500 text-sm">Belum ada tugas</p>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-4 hover-scale">
+                        <h3 class="font-semibold text-green-800 mb-3 flex items-center">
+                            <span class="mr-2">🌱</span> Selasa
+                        </h3>
+                        <div id="tasks-Selasa" class="space-y-2 min-h-[100px]">
+                            <p class="text-gray-500 text-sm">Belum ada tugas</p>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 rounded-lg p-4 hover-scale">
+                        <h3 class="font-semibold text-yellow-800 mb-3 flex items-center">
+                            <span class="mr-2">☀️</span> Rabu
+                        </h3>
+                        <div id="tasks-Rabu" class="space-y-2 min-h-[100px]">
+                            <p class="text-gray-500 text-sm">Belum ada tugas</p>
+                        </div>
+                    </div>
+                    <div class="bg-orange-50 rounded-lg p-4 hover-scale">
+                        <h3 class="font-semibold text-orange-800 mb-3 flex items-center">
+                            <span class="mr-2">🍂</span> Kamis
+                        </h3>
+                        <div id="tasks-Kamis" class="space-y-2 min-h-[100px]">
+                            <p class="text-gray-500 text-sm">Belum ada tugas</p>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-4 hover-scale">
+                        <h3 class="font-semibold text-purple-800 mb-3 flex items-center">
+                            <span class="mr-2">🌙</span> Jumat
+                        </h3>
+                        <div id="tasks-Jumat" class="space-y-2 min-h-[100px]">
+                            <p class="text-gray-500 text-sm">Belum ada tugas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let courses = [];
+        let todos = [];
+        let dailyTasks = {
+            'Senin': [],
+            'Selasa': [],
+            'Rabu': [],
+            'Kamis': [],
+            'Jumat': []
+        };
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            document.getElementById('tab-' + tabName).classList.remove('bg-gray-200', 'text-gray-700');
+            document.getElementById('tab-' + tabName).classList.add('bg-blue-600', 'text-white');
+        }
+
+        // Course management
+        function showAddCourseForm() {
+            const form = document.getElementById('add-course-form');
+            form.classList.toggle('hidden');
+        }
+
+        function addCourse() {
+            const day = document.getElementById('course-day').value;
+            const name = document.getElementById('course-name').value;
+            const lecturer = document.getElementById('course-lecturer').value;
+            const time = document.getElementById('course-time').value;
+
+            if (!day || !name || !lecturer || !time) {
+                alert('Mohon lengkapi semua field!');
+                return;
+            }
+
+            const course = {
+                id: Date.now(),
+                day,
+                name,
+                lecturer,
+                time
+            };
+
+            courses.push(course);
+            renderSchedule();
+            
+            // Clear form
+            document.getElementById('course-day').value = '';
+            document.getElementById('course-name').value = '';
+            document.getElementById('course-lecturer').value = '';
+            document.getElementById('course-time').value = '';
+            document.getElementById('add-course-form').classList.add('hidden');
+        }
+
+        function deleteCourse(id) {
+            courses = courses.filter(course => course.id !== id);
+            renderSchedule();
+        }
+
+        function renderSchedule() {
+            const tbody = document.getElementById('schedule-table');
+            
+            if (courses.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="border border-gray-300 px-4 py-8 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <span class="text-4xl mb-2 float">📖</span>
+                                Belum ada jadwal kuliah. Tambahkan mata kuliah pertama Anda!
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            let html = '';
+
+            days.forEach(day => {
+                const dayCourses = courses.filter(course => course.day === day);
+                if (dayCourses.length > 0) {
+                    dayCourses.forEach((course, index) => {
+                        const dayTasks = dailyTasks[day];
+                        const tasksHtml = dayTasks.length > 0 
+                            ? dayTasks.map(task => `<span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mr-1 mb-1">${task}</span>`).join('')
+                            : '<span class="text-gray-400 text-sm">Tidak ada tugas</span>';
+
+                        html += `
+                            <tr class="hover:bg-gray-50 slide-in">
+                                <td class="border border-gray-300 px-4 py-3 font-medium ${index === 0 ? 'text-blue-600' : 'text-gray-400'}">${index === 0 ? day : ''}</td>
+                                <td class="border border-gray-300 px-4 py-3">${course.name}</td>
+                                <td class="border border-gray-300 px-4 py-3">${course.lecturer}</td>
+                                <td class="border border-gray-300 px-4 py-3 font-mono">${course.time}</td>
+                                <td class="border border-gray-300 px-4 py-3">${tasksHtml}</td>
+                                <td class="border border-gray-300 px-4 py-3">
+                                    <button onclick="deleteCourse(${course.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition-colors">
+                                        🗑️ Hapus
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // Todo management
+        function addTodo() {
+            const input = document.getElementById('todo-input');
+            const text = input.value.trim();
+
+            if (!text) {
+                alert('Mohon masukkan tugas!');
+                return;
+            }
+
+            const todo = {
+                id: Date.now(),
+                text,
+                completed: false
+            };
+
+            todos.push(todo);
+            renderTodos();
+            input.value = '';
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                renderTodos();
+            }
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            renderTodos();
+        }
+
+        function renderTodos() {
+            const container = document.getElementById('todo-list');
+            
+            if (todos.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <div class="text-4xl mb-2 float">📝</div>
+                        <p>Belum ada tugas. Tambahkan tugas pertama Anda!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = todos.map(todo => `
+                <div class="flex items-center justify-between bg-gray-50 p-4 rounded-lg hover-scale slide-in">
+                    <div class="flex items-center space-x-3">
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''} 
+                               onchange="toggleTodo(${todo.id})" 
+                               class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="${todo.completed ? 'completed' : ''} ${todo.completed ? 'text-gray-500' : 'text-gray-800'}">${todo.text}</span>
+                        ${todo.completed ? '<span class="text-green-500">✨</span>' : ''}
+                    </div>
+                    <button onclick="deleteTodo(${todo.id})" class="text-red-500 hover:text-red-700 transition-colors">
+                        🗑️
+                    </button>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // Daily tasks management
+        function addDailyTask() {
+            const day = document.getElementById('task-day').value;
+            const description = document.getElementById('task-description').value.trim();
+
+            if (!day || !description) {
+                alert('Mohon pilih hari dan masukkan deskripsi tugas!');
+                return;
+            }
+
+            dailyTasks[day].push(description);
+            renderDailyTasks();
+            renderSchedule(); // Update schedule to show tasks
+            
+            // Clear form
+            document.getElementById('task-day').value = '';
+            document.getElementById('task-description').value = '';
+        }
+
+        function deleteDailyTask(day, index) {
+            dailyTasks[day].splice(index, 1);
+            renderDailyTasks();
+            renderSchedule(); // Update schedule to show tasks
+        }
+
+        function renderDailyTasks() {
+            Object.keys(dailyTasks).forEach(day => {
+                const container = document.getElementById(`tasks-${day}`);
+                const tasks = dailyTasks[day];
+
+                if (tasks.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-sm">Belum ada tugas</p>';
+                    return;
+                }
+
+                const html = tasks.map((task, index) => `
+                    <div class="bg-white p-2 rounded border-l-4 border-blue-400 slide-in">
+                        <div class="flex justify-between items-start">
+                            <span class="text-sm text-gray-700">${task}</span>
+                            <button onclick="deleteDailyTask('${day}', ${index})" class="text-red-400 hover:text-red-600 text-xs ml-2">
+                                ❌
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = html;
+            });
+        }
+
+        // Handle Enter key for inputs
+        document.getElementById('todo-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        document.getElementById('task-description').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addDailyTask();
+            }
+        });
+
+        // Initialize
+        renderSchedule();
+        renderTodos();
+        renderDailyTasks();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98309b6f30a5a088',t:'MTc1ODUzMTU3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
